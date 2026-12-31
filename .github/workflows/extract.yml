@@ -1,0 +1,28 @@
+name: Extract app
+on:
+  push:
+    paths:
+      - '.github/workflows/extract.yml'
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract app files to root
+        run: |
+          set -e
+          mkdir -p /tmp/app
+          unzip -o majlis-app.zip -d /tmp/app
+          SRC=$(find /tmp/app -name index.html -printf '%h\n' | head -n 1)
+          test -n "$SRC"
+          cp -a "$SRC"/. .
+          rm -f majlis-app.zip
+          rm -rf .github
+          ls -R
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish majlis app files"
+          git push
