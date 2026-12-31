@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مجلس المستشارين">
+<title>مجلس المستشارين — لوحة التحكم الخاصة</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--card2:#0d1626;--line:#22314f;--text:#eef2f8;--muted:#9fb0c7;--cyan:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;padding:16px 14px 40px;max-width:760px;margin-inline:auto}
+h1{color:var(--cyan);font-size:1.7rem;margin:4px 0 2px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.95rem}
+.install{border:1.5px dashed var(--cyan);border-radius:14px;padding:10px 14px;margin-bottom:16px;background:rgba(56,189,248,.06)}
+.install b{color:var(--cyan)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+h2{font-size:1.2rem;margin:0 0 12px}
+textarea,input,select{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;margin-bottom:10px}
+textarea{min-height:84px;resize:vertical}
+button{font:inherit;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;background:#26334d;color:var(--text)}
+button:active{transform:scale(.98)}
+.btn-cyan{background:var(--cyan);color:#06202f;font-weight:700}
+.btn-green{background:var(--green);color:#06280f;font-weight:700;width:100%;padding:12px}
+.btn-red{background:var(--red);color:#fff;font-weight:700}
+.warn{border:1.5px solid var(--red);background:rgba(239,68,68,.1);color:#fca5a5;border-radius:999px;padding:8px 14px;text-align:center;margin:6px 0 12px}
+.ok{border:1.5px solid var(--green);background:rgba(34,197,94,.1);color:#86efac;border-radius:999px;padding:8px 14px;text-align:center;margin:6px 0 12px}
+.pack{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.pack-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pack h3{margin:0;font-size:1.05rem}
+.pack p{color:var(--muted);margin:6px 0}
+.copy-label{color:var(--muted);font-size:.85rem;margin-top:8px}
+.copy-box{border:1.5px dashed #33456b;border-radius:12px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;background:rgba(56,189,248,.04)}
+.total{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.total .num{color:var(--cyan);font-size:1.5rem;font-weight:800}
+.tool-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid rgba(34,49,79,.55)}
+.tool-row:last-child{border-bottom:0}
+.tool-name{flex:1;font-weight:600}
+.count{min-width:2.2em;text-align:center;font-size:1.15rem;font-weight:700}
+.step{width:46px;height:40px;font-size:1.2rem;font-weight:800}
+.step.plus{background:var(--cyan);color:#06202f}
+.step:disabled{opacity:.35;cursor:default}
+.row-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat .num{color:var(--cyan);font-size:1.6rem;font-weight:800;display:block}
+.stat .lbl{color:var(--muted);font-size:.9rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.decision{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.decision .t{font-weight:700;word-break:break-word}
+.decision .m{color:var(--muted);font-size:.9rem}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1;min-width:110px}
+.empty{color:var(--muted);text-align:center;padding:14px 0}
+#toast{position:fixed;bottom:22px;inset-inline:0;margin-inline:auto;width:fit-content;max-width:90vw;background:#1e293b;color:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 20px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;text-align:center}
+#toast.show{opacity:1}
+#modal-wrap{position:fixed;inset:0;background:rgba(2,6,17,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+#modal-wrap.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:420px;width:100%}
+.modal p{margin:0 0 16px;word-break:break-word}
+.modal .actions{margin-top:0}
+@media (max-width:480px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>مجلس المستشارين</h1>
+<p class="sub">لوحة محلية خاصة (تحفظ بياناتك على جهازك فقط — لا تُرسل أي معلومة للخارج)</p>
+<div class="install"><b>تثبيت التطبيق:</b> على iPhone اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». على Android: قائمة المتصفح ثم «تثبيت التطبيق».</div>
+
+<section aria-labelledby="h-privacy">
+  <h2 id="h-privacy">1. فرّاز الخصوصية ومولّد حزم التفويض</h2>
+  <textarea id="task-desc" maxlength="2000" placeholder="اكتب وصف المهمة أو خلاصة عامة (تجنب لصق أرقام العقود أو الهوية هنا إن كنت ستنسخها لأداة خارجية)…"></textarea>
+  <select id="privacy-level" aria-label="مستوى الخصوصية">
+    <option value="private" selected>🔒 خاص / إداري / رسمي / عائلي</option>
+    <option value="public">🌐 عام / بحث / مقارنة / تعلّم</option>
+  </select>
+  <div id="privacy-note"></div>
+  <div id="packs"></div>
+</section>
+
+<section aria-labelledby="h-counter">
+  <div class="row-head">
+    <h2 id="h-counter">2. عدّاد الرصيد المجاني اليومي</h2>
+    <button type="button" id="reset-day">تصفير اليوم</button>
+  </div>
+  <div class="total"><span id="total-label">الإجمالي المستخدم اليوم</span><span class="num" id="total-num">0</span></div>
+  <div id="tools"></div>
+</section>
+
+<section aria-labelledby="h-log">
+  <h2 id="h-log">3. سجل القرارات والموافقات النهائية</h2>
+  <div class="stats">
+    <div class="stat"><span class="num" id="stat-total">0</span><span class="lbl">إجمالي القرارات</span></div>
+    <div class="stat"><span class="num" id="stat-month">0</span><span class="lbl">قرارات هذا الشهر</span></div>
+  </div>
+  <input id="dec-title" maxlength="200" placeholder="عنوان القرار أو المهمة (مثال: الرد على رسالة رسمية)">
+  <div class="grid2">
+    <select id="dec-tool" aria-label="الأداة"></select>
+    <input id="dec-date" type="date" aria-label="التاريخ">
+  </div>
+  <button type="button" class="btn-green" id="dec-save">حفظ القرار في السجل</button>
+  <input id="dec-search" style="margin-top:12px" placeholder="🔍 بحث في السجل (العنوان، الأداة، التاريخ)…">
+  <div id="dec-list"></div>
+  <div class="actions">
+    <button type="button" id="export-btn">تصدير JSON</button>
+    <button type="button" id="import-btn">استيراد JSON</button>
+    <button type="button" class="btn-red" id="clear-btn">مسح الكل</button>
+  </div>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+</section>
+
+<div id="toast" role="status"></div>
+<div id="modal-wrap" role="dialog" aria-modal="true">
+  <div class="modal">
+    <p id="modal-text"></p>
+    <div class="actions">
+      <button type="button" id="modal-cancel">إلغاء</button>
+      <button type="button" class="btn-red" id="modal-ok">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var TOOLS = ["Gemini","ChatGPT","Claude","Muse AI","Cue","Qwen","DeepSeek"];
+var COUNTER_KEY = "majlis.counter.v1";
+var DECISIONS_KEY = "majlis.decisions.v1";
+var MAX_COUNT = 99, MAX_DECISIONS = 1000, MAX_TITLE = 200;
+
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function localDateStr(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function todayStr(){ return localDateStr(new Date()); }
+function displayDate(iso){ var p = iso.split("-"); return p[2] + "-" + p[1] + "-" + p[0]; }
+function isValidDateStr(s){
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  var p = s.split("-"), y = +p[0], m = +p[1], d = +p[2];
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  var dt = new Date(y, m-1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m-1 && dt.getDate() === d;
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ---------- internal confirm modal ---------- */
+var modalResolve = null;
+function confirmInternal(message){
+  return new Promise(function(resolve){
+    modalResolve = resolve;
+    $("modal-text").textContent = message;
+    $("modal-wrap").classList.add("show");
+    $("modal-cancel").focus();
+  });
+}
+function closeModal(result){
+  $("modal-wrap").classList.remove("show");
+  if (modalResolve){ var r = modalResolve; modalResolve = null; r(result); }
+}
+$("modal-ok").addEventListener("click", function(){ closeModal(true); });
+$("modal-cancel").addEventListener("click", function(){ closeModal(false); });
+$("modal-wrap").addEventListener("click", function(e){ if (e.target === this) closeModal(false); });
+
+/* ---------- copy with fallback ---------- */
+function copyText(text){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly","");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? "تم النسخ ✓" : "تعذّر النسخ التلقائي — انسخ النص من المربع يدوياً");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast("تم النسخ ✓"); }, fallback);
+  } else fallback();
+}
+
+/* ---------- 1. privacy sorter ---------- */
+function buildPacks(){
+  var desc = $("task-desc").value.trim();
+  var level = $("privacy-level").value;
+  var note = $("privacy-note");
+  note.textContent = "";
+  var noteDiv = document.createElement("div");
+  if (level === "private"){
+    noteDiv.className = "warn";
+    noteDiv.textContent = "الملف خاص: يبقى داخل Gemini أو ChatGPT، والمراجعة النقدية عند Claude على الخلاصة فقط بلا تفاصيل.";
+  } else {
+    noteDiv.className = "ok";
+    noteDiv.textContent = "الموضوع عام: يمكن توزيعه على الأدوات بحرية، مع مراجعة نقدية قبل القرار النهائي.";
+  }
+  note.appendChild(noteDiv);
+
+  var packs;
+  if (level === "private"){
+    packs = [
+      { title: "Gemini / ChatGPT (رئيس الجلسة)",
+        desc: "لفرز الملف الحساس: خلاصة في 5 أسطر، ثم ينتظر موافقتك قبل أي صياغة نهائية.",
+        copy: "فرز فقط في 5 أسطر: لخّص النقاط الأساسية، ميّز بين (حقيقة مؤكدة / احتمال / نقص معلومات)، واقترح التوصية وانتظر موافقتي قبل الصياغة النهائية." },
+      { title: "Claude (المراجعة النقدية — للخلاصة فقط)",
+        desc: "يراجع الخلاصة فقط بلا تفاصيل الملف، ويذكر أهم ثغرة أو خطر قبل موافقتك.",
+        copy: "بصفتك المستشار النقدي، راجع هذه الخلاصة القصيرة فقط واذكر أهم ثغرة أو خطر محتمل قبل أن أوافق." }
+    ];
+  } else {
+    var topic = desc || "(اكتب وصف المهمة أعلاه)";
+    packs = [
+      { title: "Gemini / ChatGPT (البحث والاقتراح)",
+        desc: "يبحث ويقارن ويقترح الخيارات مع الأسباب.",
+        copy: "ابحث وقارن واقترح أفضل الخيارات مع الأسباب والمخاطر، في موضوع: " + topic },
+      { title: "Claude (المراجعة النقدية)",
+        desc: "يراجع الاقتراح ويذكر أهم ثغرة أو بديل أفضل.",
+        copy: "بصفتك المستشار النقدي، راجع هذا الاقتراح واذكر أهم ثغرة أو بديل أفضل قبل أن أقرر، في موضوع: " + topic },
+      { title: "Cue (التنفيذ والتذكير)",
+        desc: "ينفّذ الخطوة المتفق عليها ويذكّرك بالمتابعة.",
+        copy: "نفّذ الخطوة المتفق عليها وذكّرني بمتابعة النتيجة، في موضوع: " + topic }
+    ];
+  }
+
+  var wrap = $("packs"); wrap.textContent = "";
+  packs.forEach(function(p){
+    var card = document.createElement("div"); card.className = "pack";
+    var head = document.createElement("div"); head.className = "pack-head";
+    var h = document.createElement("h3"); h.textContent = p.title;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn-cyan"; btn.textContent = "نسخ";
+    btn.addEventListener("click", function(){ copyText(p.copy); });
+    head.appendChild(h); head.appendChild(btn);
+    var d = document.createElement("p"); d.textContent = p.desc;
+    var lbl = document.createElement("div"); lbl.className = "copy-label"; lbl.textContent = "النص اللي غادي يتنسخ";
+    var box = document.createElement("div"); box.className = "copy-box"; box.textContent = p.copy;
+    card.appendChild(head); card.appendChild(d); card.appendChild(lbl); card.appendChild(box);
+    wrap.appendChild(card);
+  });
+}
+$("task-desc").addEventListener("input", buildPacks);
+$("privacy-level").addEventListener("change", buildPacks);
+
+/* ---------- 2. daily counter ---------- */
+function emptyCounts(){ var c = {}; TOOLS.forEach(function(t){ c[t] = 0; }); return c; }
+function loadCounter(){
+  var today = todayStr();
+  try {
+    var raw = localStorage.getItem(COUNTER_KEY);
+    if (raw){
+      var data = JSON.parse(raw);
+      if (data && data.date === today && data.counts && typeof data.counts === "object"){
+        var c = emptyCounts();
+        TOOLS.forEach(function(t){
+          var v = data.counts[t];
+          if (Number.isInteger(v) && v >= 0 && v <= MAX_COUNT) c[t] = v;
+        });
+        return { date: today, counts: c };
+      }
+    }
+  } catch(e){}
+  return { date: today, counts: emptyCounts() }; /* new day -> auto reset */
+}
+var counter = loadCounter();
+function saveCounter(){ try { localStorage.setItem(COUNTER_KEY, JSON.stringify(counter)); } catch(e){} }
+function renderCounter(){
+  if (counter.date !== todayStr()){ counter = { date: todayStr(), counts: emptyCounts() }; saveCounter(); }
+  $("total-label").textContent = "الإجمالي المستخدم اليوم (" + displayDate(counter.date) + "):";
+  var total = 0;
+  TOOLS.forEach(function(t){ total += counter.counts[t]; });
+  $("total-num").textContent = String(total);
+  var wrap = $("tools"); wrap.textContent = "";
+  TOOLS.forEach(function(tool){
+    var row = document.createElement("div"); row.className = "tool-row";
+    var name = document.createElement("span"); name.className = "tool-name"; name.textContent = tool;
+    var minus = document.createElement("button");
+    minus.type = "button"; minus.className = "step"; minus.textContent = "−";
+    minus.setAttribute("aria-label", "إنقاص " + tool);
+    minus.disabled = counter.counts[tool] <= 0;
+    minus.addEventListener("click", function(){
+      if (counter.counts[tool] > 0){ counter.counts[tool]--; saveCounter(); renderCounter(); }
+    });
+    var num = document.createElement("span"); num.className = "count"; num.textContent = String(counter.counts[tool]);
+    var plus = document.createElement("button");
+    plus.type = "button"; plus.className = "step plus"; plus.textContent = "+";
+    plus.setAttribute("aria-label", "زيادة " + tool);
+    plus.disabled = counter.counts[tool] >= MAX_COUNT;
+    plus.addEventListener("click", function(){
+      if (counter.counts[tool] < MAX_COUNT){ counter.counts[tool]++; saveCounter(); renderCounter(); }
+    });
+    row.appendChild(name); row.appendChild(minus); row.appendChild(num); row.appendChild(plus);
+    wrap.appendChild(row);
+  });
+}
+$("reset-day").addEventListener("click", function(){
+  confirmInternal("تصفير عدّاد اليوم كاملاً؟").then(function(ok){
+    if (!ok) return;
+    counter = { date: todayStr(), counts: emptyCounts() };
+    saveCounter(); renderCounter(); toast("تم تصفير العدّاد");
+  });
+});
+setInterval(renderCounter, 60000); /* catches midnight rollover */
+
+/* ---------- 3. decisions log ---------- */
+function validateDecision(x){
+  if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+  var keys = Object.keys(x);
+  for (var i = 0; i < keys.length; i++){
+    if (["id","title","tool","date"].indexOf(keys[i]) === -1) return null;
+  }
+  if (typeof x.title !== "string") return null;
+  var title = x.title.trim();
+  if (!title || title.length > MAX_TITLE) return null;
+  if (TOOLS.indexOf(x.tool) === -1) return null;
+  if (!isValidDateStr(x.date)) return null;
+  var id = (typeof x.id === "string" && x.id.length >= 1 && x.id.length <= 64) ? x.id : null;
+  if (x.id !== undefined && id === null) return null;
+  return { id: id || newId(), title: title, tool: x.tool, date: x.date };
+}
+function newId(){
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+function loadDecisions(){
+  try {
+    var raw = localStorage.getItem(DECISIONS_KEY);
+    if (!raw) return [];
+    var arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    arr.slice(0, MAX_DECISIONS).forEach(function(x){
+      var v = validateDecision(x); if (v) out.push(v);
+    });
+    return out;
+  } catch(e){ return []; }
+}
+var decisions = loadDecisions();
+function saveDecisions(){ try { localStorage.setItem(DECISIONS_KEY, JSON.stringify(decisions)); } catch(e){} }
+
+function renderDecisions(){
+  var now = new Date();
+  var monthPrefix = now.getFullYear() + "-" + pad(now.getMonth()+1) + "-";
+  $("stat-total").textContent = String(decisions.length);
+  $("stat-month").textContent = String(decisions.filter(function(d){ return d.date.indexOf(monthPrefix) === 0; }).length);
+
+  var q = $("dec-search").value.trim().toLowerCase();
+  var list = decisions.filter(function(d){
+    if (!q) return true;
+    return d.title.toLowerCase().indexOf(q) !== -1 ||
+           d.tool.toLowerCase().indexOf(q) !== -1 ||
+           d.date.indexOf(q) !== -1 || displayDate(d.date).indexOf(q) !== -1;
+  }).slice().sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+
+  var wrap = $("dec-list"); wrap.textContent = "";
+  if (!list.length){
+    var empty = document.createElement("div"); empty.className = "empty";
+    empty.textContent = decisions.length ? "لا نتائج مطابقة للبحث." : "لا قرارات محفوظة بعد.";
+    wrap.appendChild(empty); return;
+  }
+  list.forEach(function(d){
+    var card = document.createElement("div"); card.className = "decision";
+    var info = document.createElement("div");
+    var t = document.createElement("div"); t.className = "t"; t.textContent = d.title;
+    var m = document.createElement("div"); m.className = "m";
+    m.textContent = "الأداة: " + d.tool + " • التاريخ: " + displayDate(d.date);
+    info.appendChild(t); info.appendChild(m);
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "btn-red"; del.textContent = "حذف";
+    del.addEventListener("click", function(){
+      confirmInternal("حذف هذا القرار نهائياً؟\n«" + d.title + "»").then(function(ok){
+        if (!ok) return;
+        decisions = decisions.filter(function(x){ return x.id !== d.id; });
+        saveDecisions(); renderDecisions(); toast("تم الحذف");
+      });
+    });
+    card.appendChild(info); card.appendChild(del);
+    wrap.appendChild(card);
+  });
+}
+
+var toolSelect = $("dec-tool");
+TOOLS.forEach(function(t){
+  var opt = document.createElement("option"); opt.value = t; opt.textContent = t;
+  toolSelect.appendChild(opt);
+});
+$("dec-date").value = todayStr();
+
+$("dec-save").addEventListener("click", function(){
+  var title = $("dec-title").value.trim();
+  var date = $("dec-date").value;
+  if (!title){ toast("اكتب عنوان القرار أولاً"); $("dec-title").focus(); return; }
+  if (title.length > MAX_TITLE){ toast("العنوان طويل جداً (الحد " + MAX_TITLE + " حرف)"); return; }
+  if (!isValidDateStr(date)){ toast("اختر تاريخاً صحيحاً"); return; }
+  if (decisions.length >= MAX_DECISIONS){ toast("وصل السجل للحد الأقصى"); return; }
+  decisions.push({ id: newId(), title: title, tool: toolSelect.value, date: date });
+  saveDecisions();
+  $("dec-title").value = ""; $("dec-date").value = todayStr();
+  renderDecisions(); toast("تم حفظ القرار ✓");
+});
+$("dec-search").addEventListener("input", renderDecisions);
+
+$("export-btn").addEventListener("click", function(){
+  var payload = { app: "majlis-almustasharin", version: 1, exportedAt: new Date().toISOString(), decisions: decisions };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "majlis-decisions-" + todayStr() + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast("تم تصدير JSON ✓");
+});
+
+$("import-btn").addEventListener("click", function(){ $("import-file").click(); });
+$("import-file").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  this.value = "";
+  if (!file) return;
+  if (file.size > 1024 * 1024){ toast("الملف كبير جداً (الحد 1MB)"); return; }
+  file.text().then(function(text){
+    var data;
+    try { data = JSON.parse(text); } catch(e){ toast("ملف غير صالح: ليس JSON صحيحاً"); return; }
+    var arr = null;
+    if (Array.isArray(data)) arr = data;
+    else if (data && typeof data === "object" && data.version === 1 && Array.isArray(data.decisions)) arr = data.decisions;
+    if (!arr){ toast("ملف غير صالح: بنية غير معروفة"); return; }
+    if (arr.length > MAX_DECISIONS){ toast("ملف غير صالح: عدد القرارات فوق الحد"); return; }
+    var validated = [], seen = {};
+    for (var i = 0; i < arr.length; i++){
+      var v = validateDecision(arr[i]);
+      if (!v){ toast("ملف مرفوض: القرار رقم " + (i+1) + " غير صالح — لم يُستورد شيء"); return; }
+      if (seen[v.id]) v.id = newId();
+      seen[v.id] = true;
+      validated.push(v);
+    }
+    confirmInternal("استيراد " + validated.length + " قراراً؟ سيُستبدل السجل الحالي بالكامل.").then(function(ok){
+      if (!ok) return;
+      decisions = validated; saveDecisions(); renderDecisions();
+      toast("تم الاستيراد ✓ (" + validated.length + ")");
+    });
+  }, function(){ toast("تعذّرت قراءة الملف"); });
+});
+
+$("clear-btn").addEventListener("click", function(){
+  if (!decisions.length){ toast("السجل فارغ أصلاً"); return; }
+  confirmInternal("مسح كل القرارات (" + decisions.length + ") نهائياً؟ صدّر JSON أولاً إن أردت نسخة احتياطية.").then(function(ok){
+    if (!ok) return;
+    decisions = []; saveDecisions(); renderDecisions(); toast("تم مسح السجل");
+  });
+});
+
+/* ---------- init ---------- */
+buildPacks();
+saveCounter();
+renderCounter();
+renderDecisions();
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
